@@ -41,7 +41,7 @@ jobs:
           set -euo pipefail
           mkdir -p release-files
           package="pp_va-${TAG_NAME}"
-          files=(includes example README.md CHANGELOG.md LICENSE dependencies.txt)
+          files=(includes example README.md README.pt-BR.md CHANGELOG.md LICENSE dependencies.txt)
           git archive --format=zip --prefix="${package}/" \
             --output="release-files/${package}.zip" HEAD -- "${files[@]}"
           git archive --format=tar.gz --prefix="${package}/" \
