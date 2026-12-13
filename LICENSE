@@ -22,7 +22,7 @@ SOFTWARE.
 
 ---
 
-pp-va.inc includes code adapted from YSI y_va under MPL 1.1.
+pp_va.inc includes code adapted from YSI y_va under MPL 1.1.
 The original code is also available under the MIT terms above.
 
                           MOZILLA PUBLIC LICENSE

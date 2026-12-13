@@ -1,4 +1,4 @@
-#include <pp-va>
+#include <pp_va>
 
 stock LogMessage(const template[], AnyTag:...)
 {

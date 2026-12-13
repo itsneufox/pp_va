@@ -1,4 +1,4 @@
-# pp-va
+# pp_va
 
 Variadic argument forwarding for Pawn using PawnPlus. Provides reusable formatting
 helpers backed by PawnPlus, plus optional direct argument spreading.
@@ -8,16 +8,16 @@ helpers backed by PawnPlus, plus optional direct argument spreading.
 - open.mp and its standard includes.
 - [PawnPlus](https://github.com/IS4Code/PawnPlus): install a matching include/plugin
   pair and load the plugin. Tested with 1.5.3.
-- Pawn compiler 3.10.11 is the tested compiler.
+- Pawn compiler 3.10.11 is the tested compiler. On Linux, compile with `-Z+`.
 
 Copy the contents of `includes/` into your compiler's include path, including
 the bundled `amx_assembly/` directory, then use
-`#include <pp-va>`. This is an include library, not a separate server plugin.
+`#include <pp_va>`. This is an include library, not a separate server plugin.
 
 ## Formatting a wrapper's arguments
 
 ```pawn
-#include <pp-va>
+#include <pp_va>
 
 stock SendFormatted(playerid, colour, const template[], OPEN_MP_TAGS:...)
 {
@@ -55,7 +55,7 @@ stock LogMessage(const template[], AnyTag:...)
 `PP_FormatReturn(template, first, levels = 1)` use the same caller-depth convention
 as `PP_Format`. `PP_FormatReturn` returns an array with `PP_VA_RETURN_SIZE` cells
 (default 144, including the terminator). Define that constant before including
-pp-va to choose another size. All three wrappers preserve the template literally
+pp_va to choose another size. All three wrappers preserve the template literally
 when no optional arguments are present.
 
 For other native calls without direct spreading, use `PP_GetArgumentReferences()`
@@ -66,7 +66,7 @@ and PawnPlus's list argument expansion.
 Direct argument spreading is enabled by default:
 
 ```pawn
-#include <pp-va>
+#include <pp_va>
 
 stock LogMessage(const template[], AnyTag:...)
 {
@@ -97,7 +97,7 @@ recursive forwarding, and array-returning functions are supported.
 The required headers from [pawn-lang/amx_assembly](https://github.com/pawn-lang/amx_assembly)
 are bundled in `includes/amx_assembly/`, with their original copyright and license
 notices. No separate installation is needed. If you define `PP_VA_DISABLE_SPREAD`,
-only `pp-va.inc` is needed from this package. Spreading scans and rewrites call
+only `pp_va.inc` is needed from this package. Spreading scans and rewrites call
 sites when PawnPlus initializes the script, which adds startup work.
 
 Tested with the 32-bit Pawn 3.10.11 interpreter on Linux/open.mp and compiler
@@ -107,20 +107,20 @@ current invocation instead of forwarding an ordinary integer by mistake.
 
 `PP_VA_MAX_NESTED_SPREADS` defaults to 4 nested spread expressions;
 `PP_VA_MAX_SPREAD_FRAMES` defaults to 128 active spread frames. Define these before
-including pp-va if needed. The standalone AMX scanner requires
-`CODE_SCAN_MAX_PATTERN >= 64`; pp-va sets it to 64 when it is not already defined.
+including pp_va if needed. The standalone AMX scanner requires
+`CODE_SCAN_MAX_PATTERN >= 64`; pp_va sets it to 64 when it is not already defined.
 Allow at least 8192 cells of stack/heap for initialization with the default limits.
 
-To disable spreading, define `PP_VA_DISABLE_SPREAD` before including pp-va:
+To disable spreading, define `PP_VA_DISABLE_SPREAD` before including pp_va:
 
 ```pawn
 #define PP_VA_DISABLE_SPREAD
-#include <pp-va>
+#include <pp_va>
 ```
 
 The `PP_*` helpers still work without the AMX dependency. When moving to a compiler
 with its own spreading support, use this switch and adapt calls to the compiler's
-syntax as needed. pp-va makes no assumption about future compiler syntax.
+syntax as needed. pp_va makes no assumption about future compiler syntax.
 
 ## API
 
@@ -219,7 +219,7 @@ suite verifies that `___` is not defined when `PP_VA_DISABLE_SPREAD` is defined.
 ## License
 
 The original code is available under [MIT](LICENSE) © 2026 itsneufox.
-The `pp-va.inc` contains code adapted from YSI's y_va by Alex "Y_Less" Cole and contributors and is distributed under [MPL 1.1](LICENSE). Attribution is preserved in the source header. The bundled AMX headers retain their original license notices.
+The `pp_va.inc` contains code adapted from YSI's y_va by Alex "Y_Less" Cole and contributors and is distributed under [MPL 1.1](LICENSE). Attribution is preserved in the source header. The bundled AMX headers retain their original license notices.
 
 ## AI disclosure
 

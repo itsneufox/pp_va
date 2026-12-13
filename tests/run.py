@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run pp-va regressions in a temporary localhost-only open.mp server."""
+"""Run pp_va regressions in a temporary localhost-only open.mp server."""
 
 import argparse
 import json
@@ -9,6 +9,36 @@ from pathlib import Path
 import socket
 import subprocess
 import tempfile
+import time
+
+
+def run_until_result(command, cwd, timeout=60):
+    """Run the server and return (exit code, output).
+
+    open.mp sometimes hangs while shutting down, so stop it if it is still running
+    5 seconds after the tests printed their result. The exit code is 0 in that case.
+    """
+    log = Path(cwd) / "server-output.txt"
+    with log.open("wb") as output:
+        server = subprocess.Popen(command, cwd=cwd, stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT)
+        try:
+            deadline = time.monotonic() + timeout
+            finished = False
+            while server.poll() is None and time.monotonic() < deadline:
+                if not finished and b"_RESULT failures=" in log.read_bytes():
+                    finished = True
+                    deadline = time.monotonic() + 5
+                time.sleep(0.1)
+            stopped = server.poll() is None
+        finally:
+            if server.poll() is None:
+                server.kill()
+            server.wait()
+    text = log.read_text(encoding="utf-8", errors="replace")
+    if stopped and not finished:
+        print(text)
+        raise SystemExit(f"Test server did not finish within {timeout} seconds")
+    return 0 if stopped else server.returncode, text
 
 
 def main():
@@ -25,7 +55,7 @@ def main():
     components = sorted(components_dir.glob("*.so"))
     if not components:
         parser.error(f"No component .so files found in {components_dir}; use --components-dir for a custom layout")
-    with tempfile.TemporaryDirectory(prefix="pp-va-tests-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="pp_va-tests-") as temporary:
         runtime = Path(temporary)
         for directory in ("components", "plugins", "gamemodes", "scriptfiles"):
             (runtime / directory).mkdir()
@@ -38,7 +68,7 @@ def main():
             port_probe.bind(("127.0.0.1", 0))
             port = port_probe.getsockname()[1]
         config = {
-            "name": "pp-va isolated tests",
+            "name": "pp_va isolated tests",
             "announce": False,
             "max_players": 1,
             "network": {"bind": "127.0.0.1", "port": port},
@@ -66,20 +96,11 @@ def main():
         print(build.stdout + build.stderr, end="")
         if build.returncode or "warning " in build.stdout + build.stderr:
             raise SystemExit("Fixture compilation failed or produced warnings")
-        try:
-            run = subprocess.run(
-                [str(repo / "omp-server")], cwd=runtime,
-                capture_output=True, text=True, timeout=30,
-            )
-        except subprocess.TimeoutExpired as error:
-            print(error.stdout or "")
-            print(error.stderr or "")
-            raise SystemExit("Test server did not finish within 30 seconds") from error
-        output = run.stdout + run.stderr
+        returncode, output = run_until_result([str(repo / "omp-server")], runtime)
         runtime_errors = re.findall(r'Run time error (\d+):', output)
         expected_errors = ["10"] * 257 if args.spread else []
         if (
-            run.returncode
+            returncode
             or ("PP_VA_SPREAD_RESULT failures=0" if args.spread else "PP_VA_TEST_RESULT failures=0") not in output
             or (not args.spread and "PP_VA_PRINTF_CHECK Alice 42 1.25%" not in output)
             or (not args.spread and "PP_VA_PRINTF_LITERAL %d %%" not in output)

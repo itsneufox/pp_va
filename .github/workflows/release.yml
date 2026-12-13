@@ -1,4 +1,4 @@
-name: Release pp-va
+name: Release pp_va
 
 on:
   push:
@@ -40,14 +40,27 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-files
-          package="pp-va-${TAG_NAME}"
-          files=(includes example README.md LICENSE dependencies.txt)
+          package="pp_va-${TAG_NAME}"
+          files=(includes example README.md CHANGELOG.md LICENSE dependencies.txt)
           git archive --format=zip --prefix="${package}/" \
             --output="release-files/${package}.zip" HEAD -- "${files[@]}"
           git archive --format=tar.gz --prefix="${package}/" \
             --output="release-files/${package}.tar.gz" HEAD -- "${files[@]}"
           cd release-files
           sha256sum "${package}.zip" "${package}.tar.gz" > SHA256SUMS
+
+      - name: Write release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The changelog section of this version, without its heading.
+          awk -v heading="## ${TAG_NAME}" '
+            /^## / { found = ($1 " " $2 == heading); next }
+            found
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::warning::CHANGELOG.md has no section for ${TAG_NAME}"
+          fi
 
       - name: Publish GitHub release
         shell: bash
@@ -58,7 +71,8 @@ jobs:
           release_args=(
             "$TAG_NAME"
             --verify-tag
-            --title "pp-va ${TAG_NAME}"
+            --title "pp_va ${TAG_NAME}"
+            --notes-file release-notes.md
             --generate-notes
           )
           if [[ "$TAG_NAME" == *-* ]]; then

@@ -1,4 +1,4 @@
-#include <pp-va>
+#include <pp_va>
 #pragma dynamic 16384
 new failures;
 stock Check(bool:value, const label[])

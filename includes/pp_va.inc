@@ -1,4 +1,4 @@
-// pp-va: variadic forwarding and optional direct argument spreading.
+// pp_va: variadic forwarding and optional direct argument spreading.
 // This include contains MPL-1.1 code adapted from YSI y_va.
 
 #if defined PP_VA_INCLUDED
@@ -63,7 +63,7 @@ stock PP_FormatReturn(const template[], first, levels = 1)
     return output;
 }
 
-// Define PP_VA_DISABLE_SPREAD before including pp-va to use only the PP_* helpers.
+// Define PP_VA_DISABLE_SPREAD before including pp_va to use only the PP_* helpers.
 #if !defined PP_VA_DISABLE_SPREAD
 
 #if defined PP_VA_SPREAD_INCLUDED
@@ -78,7 +78,7 @@ stock PP_FormatReturn(const template[], first, levels = 1)
     #define CODE_SCAN_MAX_PATTERN (64)
 #endif
 #if CODE_SCAN_MAX_PATTERN < 64
-    #error pp-va spread requires CODE_SCAN_MAX_PATTERN >= 64 before including amx/codescan.
+    #error pp_va spread requires CODE_SCAN_MAX_PATTERN >= 64 before including amx/codescan.
 #endif
 #if !defined CODE_SCAN_MAX_PARALLEL
     #define CODE_SCAN_MAX_PARALLEL (16)
@@ -170,7 +170,7 @@ stock PP_VA_DummyPush(const skippedBytes = 0, const pushedBytes = 0, const pushR
 	#pragma unused dummy0, dummy1, dummy2, dummy3, dummy4, dummy5, pad0, pad1, pad2, pad3, pad4, pad5
 
     #pragma unused skippedBytes, pushedBytes, pushRequirements
-    print("[pp-va] Unsupported spread call: use a constant skip count and compiler -O0 or -O1.");
+    print("[pp_va] Unsupported spread call: use a constant skip count and compiler -O0 or -O1.");
     #emit HALT 10
     return 0;
 }
@@ -213,7 +213,7 @@ stock PP_VA_CountSlot(index, skippedBytes)
     #emit STOR.S.pri callerBytes
     if (skippedBytes < 0 || skippedBytes > callerBytes)
     {
-        print("[pp-va] Spread skip count is outside the caller's argument range.");
+        print("[pp_va] Spread skip count is outside the caller's argument range.");
         #emit HALT 10
     }
     if (!index)
@@ -224,7 +224,7 @@ stock PP_VA_CountSlot(index, skippedBytes)
     }
     if (PP_VA_FrameDepth < 0 || PP_VA_FrameDepth >= PP_VA_MAX_SPREAD_FRAMES)
     {
-        print("[pp-va] Spread frame limit exceeded.");
+        print("[pp_va] Spread frame limit exceeded.");
         #emit HALT 10
     }
     PP_VA_FrameOwners[PP_VA_FrameDepth] = callerFrame;
@@ -357,7 +357,7 @@ static stock PP_VA_FoundPush(const m[CodeScanner])
 {
 	if (PP_VA_g_sPassthroughNestings >= PP_VA_MAX_NESTED_SPREADS)
 	{
-		print("[pp-va] Spread nesting limit exceeded.");
+		print("[pp_va] Spread nesting limit exceeded.");
         #emit HALT 10
 		return;
 	}
