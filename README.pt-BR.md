@@ -198,24 +198,11 @@ stock Outer(const template[], OPEN_MP_TAGS:...)
 
 ## Testes
 
-Use `--include-dir /path/to/includes` quando as dependências estiverem instaladas fora
-da pasta de includes padrão do compilador. Essa opção pode ser repetida.
+Com o [pp_kit_tests](https://github.com/itsneufox/pp_kit_tests), no Linux ou no Windows:
 
 ```bash
-python3 tests/run.py --server-root /path/to/openmp-server
+python3 pp_kit_tests/run.py pp_va
 ```
-
-A pasta do servidor Linux precisa ter o `omp-server`, o `qawno/pawncc`, os componentes
-padrão direto em `components/`, e o PawnPlus e o CrashDetect em `plugins/`.
-Para uma estrutura de componentes diferente, passe `--components-dir /path/to/components`.
-O runner compila um fixture e sobe um servidor temporário numa porta efêmera
-em localhost. Ele nunca roda o seu gamemode de verdade nem conecta em banco de dados.
-Os testes cobrem saída do printf, repasse de escalares/strings, chamadores aninhados, funções que retornam arrays,
-templates sem argumentos, strings vazias, saída limitada e formatos dinâmicos do PawnPlus.
-
-Para testar o espalhamento com os headers AMX inclusos, adicione `--spread`. Rode com
-`--optimization 0` e `--optimization 1` para checar os dois modos suportados. A suíte
-normal verifica que `___` não fica definido quando `PP_VA_DISABLE_SPREAD` está definido.
 
 ## Releases
 
